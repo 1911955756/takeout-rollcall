@@ -1,0 +1,33 @@
+# Takeout Rollcall
+
+**Which Google Takeout ZIP should I download again?** Check a folder of numbered ZIPs for gaps, duplicate downloads, incomplete files and unreadable entries before extracting a large export.
+
+[Download the free Python tool](../../releases/latest/download/rollcall.py) · [Report an issue](../../issues/new)
+
+### Run locally
+
+Use Python 3.10+ on Windows, macOS or Linux. No pip packages, network calls, tracking, uploads or archive extraction. Use only with trusted downloads. Reading every entry may take a long time on large archives. Close the window or press Ctrl+C to cancel.
+
+1. Keep the original filenames. Put one export in a folder of its own.
+2. Run `python3 rollcall.py` (Windows: `py rollcall.py`). The window requires Tkinter. Choose the folder, then enter the number of ZIPs listed by Google, or 0 if unknown.
+3. Or run from a terminal (replace 6 with the actual count):
+   
+       python3 rollcall.py "/path/to/folder" --expected 6
+
+Example: files numbered 001, 003 and 004 with expected count 5 will flag parts **2 and 5**. Without the expected count, no program can infer every missing tail part from the filenames alone.
+
+### What the result means
+
+- PASS (exit 0): one timestamp group, expected numbers present, standard ZIP reads including CRC checks succeeded. **Never delete originals based on this report.** It cannot tell whether Google included everything, verify authenticity, detect a valid but substituted ZIP, or validate restored albums.
+- REVIEW (exit 1): read the flagged lines. A naming mismatch or an unsupported archive can also cause a warning. Confirm against the [Google download page](https://takeout.google.com/) before retrying.
+- UNCONFIRMED (exit 2): count unknown. Compare against Google's part list. Command-line input errors also use code 2.
+
+Recognizes names like `takeout-20260607T000000Z-001.zip` and expects a file under `Takeout/`. Only top-level names beginning with takeout are inspected. Renamed exports, nested archives, TGZ, encrypted ZIPs and other layouts are outside this pilot. [Google export help](https://support.google.com/accounts/answer/3024190).
+
+### Optional feedback
+
+If you tried it, open an issue with your OS, whether you finished a scan, whether it found a real problem, and whether you used it again. GitHub issues are **public**. Do not include files, names, timestamps, screenshots, logs or account details. GitHub reports aggregate repository traffic and download counts. The tool itself sends nothing.
+
+### Tests
+
+Run `python3 -m unittest -v` from the repository. The tests create disposable synthetic ZIPs and check that the tool leaves their contents unchanged.
