@@ -2,7 +2,7 @@
 
 **Which Google Takeout ZIP should I download again?** Check a folder of numbered ZIPs for gaps, duplicate downloads, incomplete files and unreadable entries before extracting a large export.
 
-[Download the free Python tool](../../releases/latest/download/rollcall.py) · [Report an issue](../../issues/new)
+[Download the free Python tool](https://github.com/1911955756/takeout-rollcall/releases/latest/download/rollcall.py) · [Report an issue](https://github.com/1911955756/takeout-rollcall/issues/new)
 
 ### Run locally
 
