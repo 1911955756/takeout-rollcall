@@ -11,9 +11,12 @@ body{margin:0;background:#f4f4ee;color:#183834;font:17px/1.55 system-ui}main{max
 <button id="check">Check numbering</button><button id="demo">Try a sample</button>
 <pre id="result" role="status"></pre>
 <small>Use original names like takeout-20260607T000000Z-001.zip. Without the expected count, the last missing part is invisible.</small></section>
+<p><a href="https://github.com/1911955756/takeout-rollcall/releases/download/v0.1.0/takeout-rollcall.html">Download the offline ZIP numbering checker</a> to use again. Open the saved HTML file in your browser, even without internet. No installation required.</p>
+<h2>What if a part is missing?</h2>
+<p>Compare the missing numbers with the list in Google Takeout. Download those parts again from the same export. Keep separate exports in separate folders, then select all the parts again.</p>
 <h2>Check inside the ZIPs</h2>
 <p>Numbering cannot detect a truncated archive or missing photos. For a full read and CRC check, <a href="https://github.com/1911955756/takeout-rollcall/releases/latest/download/rollcall.py">download the Python tool</a> and follow the <a href="https://github.com/1911955756/takeout-rollcall">instructions</a>. Keep your originals even if all checks pass.</p>
-<small>Independent free utility. No analytics scripts. GitHub hosts this page and may log requests. <a href="https://github.com/1911955756/takeout-rollcall/issues/new?title=Scan%20feedback&amp;body=Finished%20a%20real%20scan%3F%20%0AFound%20a%20missing%20part%3F%20%0AUsed%20again%3F%20">Share optional public feedback</a>. Never post filenames, export details or screenshots.</small></main>
+<small>Independent free utility. No analytics scripts. GitHub hosts this page and may log requests. <a href="https://github.com/1911955756/takeout-rollcall/issues/new?title=Scan%20feedback&amp;body=Browser%2C%20offline%20HTML%20or%20Python%3F%20%0AFinished%20a%20real%20scan%3F%20%0AFound%20a%20missing%20part%3F%20%0AUsed%20again%3F%20">Share optional public feedback</a>. Never post filenames, export details or screenshots.</small></main>
 <script>
 function audit(files,expected){
  if(!files.length)return 'Select at least one ZIP.';
