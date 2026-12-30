@@ -2,6 +2,8 @@
 
 **Which Google Takeout ZIP should I download again?** Check a folder of numbered ZIPs for gaps, duplicate downloads, incomplete files and unreadable entries before extracting a large export.
 
+[Check ZIP numbering in your browser](https://1911955756.github.io/takeout-rollcall/) · No installation or uploads. Enter the expected part count to detect missing final parts. Use the Python tool to check archive contents and CRCs.
+
 [Save the offline numbering checker](https://github.com/1911955756/takeout-rollcall/releases/download/v0.1.0/takeout-rollcall.html) · [Download the free Python tool](https://github.com/1911955756/takeout-rollcall/releases/latest/download/rollcall.py) · [Report an issue](https://github.com/1911955756/takeout-rollcall/issues/new)
 
 ### Run locally
