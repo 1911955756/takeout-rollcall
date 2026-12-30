@@ -1,0 +1,40 @@
+name: Scan feedback
+description: Share an optional public report about one tool
+title: "Scan feedback"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Public under your GitHub username.** Please answer for one tool only. Do not attach files, paths, names, screenshots, or logs. Nothing is sent until you submit this issue.
+  - type: dropdown
+    id: tool
+    attributes:
+      label: Tool used
+      options:
+        - Browser page
+        - Offline HTML
+        - Python CRC
+        - Cross-volume checker
+    validations:
+      required: true
+  - type: dropdown
+    id: usage
+    attributes:
+      label: Completed scans of real exports
+      description: Count separate exports only. Exclude demos and retries of the same export.
+      options:
+        - None completed
+        - One export
+        - Multiple exports
+    validations:
+      required: true
+  - type: dropdown
+    id: outcome
+    attributes:
+      label: Result
+      options:
+        - Confirmed a real problem
+        - No problem found
+        - Unclear or incomplete
+    validations:
+      required: true

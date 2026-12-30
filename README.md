@@ -42,7 +42,7 @@ Exit 0 means no differing cross-volume signatures found with the supplied counts
 
 ### Optional feedback
 
-If you tried it, open an issue with your OS, whether you finished a scan, whether it found a real problem, and whether you used it again. GitHub issues are **public**. Do not include files, names, timestamps, screenshots, logs or account details. GitHub reports aggregate repository traffic and download counts. The tool itself sends nothing.
+If you tried it, [share an optional scan report](https://github.com/1911955756/takeout-rollcall/issues/new?template=scan.yml). Count separate exports, excluding retries and demos. GitHub issues are **public**. Do not include files, names, timestamps, screenshots, logs or account details. GitHub reports aggregate repository traffic and download counts. The tool itself sends nothing.
 
 ### Tests
 
