@@ -26,6 +26,20 @@ Example: files numbered 001, 003 and 004 with expected count 5 will flag parts *
 
 Recognizes names like `takeout-20260607T000000Z-001.zip` and expects a file under `Takeout/`. Only top-level names beginning with takeout are inspected. Renamed exports, nested archives, TGZ, encrypted ZIPs and other layouts are outside this pilot. [Google export help](https://support.google.com/accounts/answer/3024190).
 
+### Could one ZIP overwrite files from another?
+
+[Download the separate cross-volume checker](https://github.com/1911955756/takeout-rollcall/releases/download/v0.1.0/series_check.py) **before extracting**. For trusted Takeout ZIPs only. It works locally and reports volume numbers and counts without listing private paths.
+
+```sh
+python3 series_check.py "/path/to/downloads" --expected 1:3,2:2
+```
+
+This example expects three ZIPs numbered `-1-001.zip` through `-1-003.zip` and two numbered `-2-001.zip` through `-2-002.zip` from one export. For ordinary `-001.zip` numbering, use `--expected 1:3` for three parts. Omit the option if unsure. A missing last part then cannot be detected.
+
+If an exact internal path occurs in multiple ZIPs with different sizes or CRCs, extract the parts into **separate folders** and review them before merging. Never delete originals on this basis. Matching size and CRC do not prove identical contents. This check reads ZIP directories only. It cannot detect missing source photos, damaged payloads or collisions caused by case folding or path normalization.
+
+Exit 0 means no differing cross-volume signatures found with the supplied counts, 1 flags conflicts, and 2 means incomplete or ambiguous input. Read the report even on exit 2, as conflicts may also be present.
+
 ### Optional feedback
 
 If you tried it, open an issue with your OS, whether you finished a scan, whether it found a real problem, and whether you used it again. GitHub issues are **public**. Do not include files, names, timestamps, screenshots, logs or account details. GitHub reports aggregate repository traffic and download counts. The tool itself sends nothing.
