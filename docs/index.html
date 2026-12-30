@@ -6,16 +6,16 @@ body{margin:0;background:#f4f4ee;color:#183834;font:17px/1.55 system-ui}main{max
 </style><main><header>TAKEOUT ROLLCALL　/　01</header>
 <h1>Did every ZIP arrive?</h1>
 <p>Find gaps in a Google Takeout download before you unpack it. Choose the parts from one export. This page checks names and sizes on your device. It never reads or uploads your archive contents.</p>
-<section><label>Number of ZIPs listed by Google<br><input id="total" type="number" min="1" max="100000" placeholder="Unknown"></label>
+<section><label>Expected ZIPs (optional)<br><input id="total" type="text" maxlength="3000" placeholder="Example: 5 or 1:3,2:2"></label>
 <label>Select all parts from one export<br><input id="files" type="file" multiple></label>
 <button id="check">Check numbering</button><button id="demo">Try a sample</button>
 <pre id="result" role="status"></pre>
-<small>Use original names like takeout-20260607T000000Z-001.zip. Without the expected count, the last missing part is invisible.</small></section>
-<p><a href="https://github.com/1911955756/takeout-rollcall/releases/download/v0.1.0/takeout-rollcall.html">Download the offline ZIP numbering checker</a> to use again. Open the saved HTML file in your browser, even without internet. No installation required.</p>
+<small>For grouped names ending in -1-001.zip, enter counts per group. For example, 1:3,2:2 means three ZIPs in group 1 and two in group 2. For a single sequence, enter one number. Use original names like takeout-20260607T000000Z-001.zip. Without the expected count, the last missing part is invisible.</small></section>
+<p><a href="https://github.com/1911955756/takeout-rollcall/releases/download/v0.1.0/takeout-rollcall.html">Download the offline checker for single sequences</a> to use again. Open the saved HTML file in your browser, even without internet. No installation required.</p>
 <h2>What if a part is missing?</h2>
 <p>Compare the missing numbers with the list in Google Takeout. Download those parts again from the same export. Keep separate exports in separate folders, then select all the parts again.</p>
 <h2 id="series">Do your ZIP names end in -1-001.zip?</h2>
-<p>Some exports restart part numbers in each group. Before unpacking into a single folder, <a href="https://github.com/1911955756/takeout-rollcall/releases/download/v0.1.0/series_check.py">download the cross-volume checker for Python</a>. It reads ZIP directories locally and flags matching paths with different sizes or CRCs. Use only with trusted Takeout archives.</p>
+<p>The browser checks numbering separately for each group. It cannot check for files that would overwrite each other. Before unpacking into a single folder, <a href="https://github.com/1911955756/takeout-rollcall/releases/download/v0.1.0/series_check.py">download the cross-volume checker for Python</a>. It reads ZIP directories locally and flags matching paths with different sizes or CRCs. Use only with trusted Takeout archives.</p>
 <p>For example, if group 1 has three ZIPs and group 2 has two, put those five ZIPs in a separate folder and run this from the folder containing the script. Replace the path and counts with yours.</p>
 <pre>python3 series_check.py "/path/to/export" --expected 1:3,2:2</pre>
 <p>Keep the archives separate if the report flags conflicts. This check cannot verify file contents or catch every filename collision. <a href="https://github.com/1911955756/takeout-rollcall#could-one-zip-overwrite-files-from-another">Read the limitations</a>.</p>
@@ -23,10 +23,48 @@ body{margin:0;background:#f4f4ee;color:#183834;font:17px/1.55 system-ui}main{max
 <p>Numbering cannot detect a truncated archive or missing photos. For a full read and CRC check, <a href="https://github.com/1911955756/takeout-rollcall/releases/latest/download/rollcall.py">download the Python tool</a> and follow the <a href="https://github.com/1911955756/takeout-rollcall">instructions</a>. Keep your originals even if all checks pass.</p>
 <small>Independent free utility. No analytics scripts. GitHub hosts this page and may log requests. <a href="https://github.com/1911955756/takeout-rollcall/issues/new?template=scan.yml">Share optional public feedback</a>. Never post filenames, export details or screenshots.</small></main>
 <script>
+function checkGroups(files, expected) {
+ const groups = new Map(), stamps = new Set(), counts = new Map();
+ for (const f of files) {
+  const m = /^takeout-(\d{8}T\d{6}Z)-(\d+)-(\d{3,})( ?\(\d+\))?\.zip$/i.exec(f.name);
+  if (!m) return 'Mixed or unrecognized names. Grouped ZIPs were not checked. Select only grouped parts from one export.';
+  const id = +m[2], part = +m[3];
+  if (!id || id>100000 || !part || part>100000) return 'Invalid group or part number. Numbering not checked.';
+  stamps.add(m[1].toUpperCase());
+  if (!groups.has(id)) groups.set(id, []);
+  groups.get(id).push({name:'takeout-'+m[1]+'-'+m[3]+(m[4]||'')+'.zip',size:f.size});
+ }
+ if (stamps.size!==1) return 'Multiple exports selected. Check each timestamp separately.';
+ if (expected) {
+  let total = 0;
+  for (const pair of expected.split(',')) {
+   const m = /^\s*(\d+)\s*:\s*(\d+)\s*$/.exec(pair);
+   if (!m || !+m[1] || +m[1]>100000 || !+m[2] || counts.has(+m[1]))
+    return 'Grouped ZIPs need group:count pairs, for example 1:3,2:2. Or leave the field blank.';
+   total += +m[2];
+   if (total>100000) return 'Expected total exceeds 100000.';
+   counts.set(+m[1],String(+m[2]));
+  }
+ }
+ const ids = [...new Set([...groups.keys(),...counts.keys()])].sort((a,b)=>a-b);
+ if (ids.length>200) return 'More than 200 groups. Use the Python cross-volume checker.';
+ const lines = ['Grouped ZIPs • numbering only'];
+ if (!expected) lines.push('Missing whole groups and final parts cannot be confirmed without counts.');
+ for (const id of ids) {
+  const prefix = 'Group '+id+': ';
+  if (!groups.has(id)) lines.push(prefix+'missing entire group ('+counts.get(id)+' expected).');
+  else {
+   if (expected && !counts.has(id)) lines.push(prefix+'unexpected group.');
+   lines.push(prefix+audit(groups.get(id),counts.get(id)||''));
+  }
+ }
+ return lines.join('\n');
+}
 function audit(files,expected){
+ expected=expected.trim();
  if(!files.length)return 'Select at least one ZIP.';
- if(expected!==''&&(!Number.isInteger(+expected)||+expected<1||+expected>100000))return 'Enter a whole number from 1 to 100000.';
- if(files.some(f=>/^takeout-\d{8}T\d{6}Z-\d+-\d{3,}(?: ?\(\d+\))?\.zip$/i.test(f.name)))return 'Grouped ZIP names detected. Numbering was not checked. See the cross-volume checker below for names ending in -1-001.zip.';
+ if(files.some(f=>/^takeout-\d{8}T\d{6}Z-\d+-\d{3,}(?: ?\(\d+\))?\.zip$/i.test(f.name)))return checkGroups(files,expected);
+ if(expected!==''&&(!/^\d+$/.test(expected)||!Number.isInteger(+expected)||+expected<1||+expected>100000))return 'Enter a whole number from 1 to 100000.';
  const parts=new Set(),groups=new Set(),notes=[];let invalid=0,dupes=0,max=0;
  for(const f of files){
  const m=/^takeout-(\d{8}T\d{6}Z)-(\d{3,})(?: ?\((\d+)\))?\.zip$/i.exec(f.name);
