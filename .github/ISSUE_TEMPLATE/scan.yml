@@ -25,7 +25,9 @@ body:
       options:
         - None completed
         - One export
-        - Multiple exports
+        - Multiple exports on one day
+        - Multiple exports on different days
+        - Multiple exports (unsure which days)
     validations:
       required: true
   - type: dropdown
